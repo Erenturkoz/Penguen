@@ -59,6 +59,10 @@ function generateMaze(width = 21, height = 21) {
     maze[9][10] = 3; // Üst kapı
     maze[11][10] = 3; // Alt kapı
 
+    // BUG FIX: Kapıların tam önündeki hücreleri kesinlikle yol (0) yap ki kapanmasın.
+    maze[8][10] = 0; // Üst kapının önü
+    maze[12][10] = 0; // Alt kapının önü
+
     // Her yeri altınla doldur
     for (let y = 1; y < height - 1; y++) {
         for (let x = 1; x < width - 1; x++) {
