@@ -1,4 +1,5 @@
-function generateMaze(width = 21, height = 21) {
+// src/game/maze.js
+function generateMaze(width = 21, height = 21, level = 1) {
     let maze = Array(height).fill().map(() => Array(width).fill(1));
     const dirs = [[0, -2], [0, 2], [-2, 0], [2, 0]];
 
@@ -23,59 +24,67 @@ function generateMaze(width = 21, height = 21) {
     }
     carve(1, 1);
 
-    // Çıkmaz sokakları bul ve yık (Looping Maze)
+    // DUVAR ZORLUĞU: Seviye arttıkça daha az duvar yıkılır, labirent zorlaşır.
+    // Seviye 1'de %35 duvar yıkılırken, Seviye 10'da sadece %10 duvar yıkılır.
+    const wallDestroyChance = Math.max(0.10, 0.35 - (level * 0.025));
+    for (let y = 2; y < height - 2; y++) {
+        for (let x = 2; x < width - 2; x++) {
+            if (maze[y][x] === 1 && Math.random() < wallDestroyChance) {
+                maze[y][x] = 0;
+            }
+        }
+    }
+
+    // MERKEZ ODA (3x3)
+    for (let y = 9; y <= 11; y++) {
+        for (let x = 9; x <= 11; x++) {
+            if (x === 9 || x === 11 || y === 9 || y === 11) {
+                maze[y][x] = 1;
+            } else {
+                maze[y][x] = 0;
+            }
+        }
+    }
+
+    // GARANTİ ÇEMBER
+    for (let i = 8; i <= 12; i++) {
+        maze[8][i] = 0; maze[12][i] = 0; maze[i][8] = 0; maze[i][12] = 0;
+    }
+
+    maze[9][10] = 3; maze[11][10] = 3;
+
+    // ALTIN SIKLIĞI: Seviye arttıkça altın sayısı da tatlı bir şekilde artsın
+    const coinChance = 0.10 + (level * 0.015);
     for (let y = 1; y < height - 1; y++) {
         for (let x = 1; x < width - 1; x++) {
-            if (maze[y][x] === 0) {
-                let walls = [];
-                if (maze[y - 1][x] === 1) walls.push([0, -1]);
-                if (maze[y + 1][x] === 1) walls.push([0, 1]);
-                if (maze[y][x - 1] === 1) walls.push([-1, 0]);
-                if (maze[y][x + 1] === 1) walls.push([1, 0]);
-
-                if (walls.length === 3) {
-                    let w = walls[Math.floor(Math.random() * walls.length)];
-                    let nx = x + w[0], ny = y + w[1];
-                    if (nx > 0 && nx < width - 1 && ny > 0 && ny < height - 1) {
-                        maze[ny][nx] = 0;
-                    }
+            if (maze[y][x] === 0 && (x < 8 || x > 12 || y < 8 || y > 12)) {
+                if (Math.random() < coinChance) {
+                    maze[y][x] = 2;
                 }
             }
         }
     }
 
-    // Merkeze 3x3 boyutlarında Kilitli Ödül Odası İnşa Et (Merkez: 10,10)
-    for (let y = 9; y <= 11; y++) {
-        for (let x = 9; x <= 11; x++) {
-            if (x === 9 || x === 11 || y === 9 || y === 11) {
-                maze[y][x] = 1; // Odanın duvarları
-            } else {
-                maze[y][x] = 0; // Odanın içi
-            }
-        }
-    }
-
-    // Kilitli Kapılar (Değeri: 3)
-    maze[9][10] = 3; // Üst kapı
-    maze[11][10] = 3; // Alt kapı
-
-    // BUG FIX: Kapıların tam önündeki hücreleri kesinlikle yol (0) yap ki kapanmasın.
-    maze[8][10] = 0; // Üst kapının önü
-    maze[12][10] = 0; // Alt kapının önü
-
-    // Her yeri altınla doldur
-    for (let y = 1; y < height - 1; y++) {
-        for (let x = 1; x < width - 1; x++) {
-            // Sadece boş yolları altınla doldur, merkez odayı boş bırak
-            if (maze[y][x] === 0 && (x < 9 || x > 11 || y < 9 || y > 11)) {
-                maze[y][x] = 2;
-            }
-        }
-    }
-
-    // Başlangıç noktalarını boşalt
     maze[1][1] = 0;
     maze[height - 2][width - 2] = 0;
+
+    function placePowerUp(itemCode) {
+        let placed = false;
+        while (!placed) {
+            let x = Math.floor(Math.random() * width);
+            let y = Math.floor(Math.random() * height);
+            // Sadece boş yollara ve merkez oda dışına koy
+            if (maze[y][x] === 0 && (x < 8 || x > 12 || y < 8 || y > 12)) {
+                // Başlangıç noktalarına denk gelmesin
+                if (!(x === 1 && y === 1) && !(x === width - 2 && y === height - 2)) {
+                    maze[y][x] = itemCode;
+                    placed = true;
+                }
+            }
+        }
+    }
+    placePowerUp(4); // 4 = Kar Tanesi ❄️
+    placePowerUp(5);
 
     return maze;
 }

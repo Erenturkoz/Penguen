@@ -1,4 +1,7 @@
 function updateEnemies(room) {
+
+    if (room.isFrozen) return;
+
     const directions = [
         { dir: 'UP', dx: 0, dy: -1 },
         { dir: 'DOWN', dx: 0, dy: 1 },
@@ -14,8 +17,12 @@ function updateEnemies(room) {
         const validMoves = directions.filter(m => {
             const nx = enemy.x + m.dx;
             const ny = enemy.y + m.dy;
+
+            // AYI KISITLAMASI: Hedef kare merkez odanın (9-11 koordinatları) içindeyse gitme!
+            const isCenterRoom = nx >= 9 && nx <= 11 && ny >= 9 && ny <= 11;
+
             return ny >= 0 && ny < room.maze.length && nx >= 0 && nx < room.maze[0].length &&
-                room.maze[ny][nx] !== 1 && room.maze[ny][nx] !== 3;
+                room.maze[ny][nx] !== 1 && room.maze[ny][nx] !== 3 && !isCenterRoom;
         });
 
         if (validMoves.length > 0) {
@@ -36,13 +43,19 @@ function updateEnemies(room) {
 
         // Oyuncularla Çarpışma Kontrolü (Bug Fix)
         Object.values(room.players).forEach(player => {
-            // Ya aynı karedelerse VEYA birbirlerinin içinden geçtilerse (takas)
             if ((player.x === enemy.x && player.y === enemy.y) ||
-                (player.x === oldX && player.y === oldY)) { // Oyuncu ayının eski yerindeyse ve ayı hareket ettiyse
+                (player.x === oldX && player.y === oldY)) {
 
-                player.score = Math.max(0, player.score - 50);
-                if (player.id === 'p1') { player.x = 1; player.y = 1; }
-                if (player.id === 'p2') { player.x = 19; player.y = 19; }
+                // OYUNCU YENİLMEZ Mİ?
+                if (room.invinciblePlayer === player.id) {
+                    player.score += 100;
+                    enemy.x = 10; enemy.y = 7; // Ayı ölür ve tekrar doğar
+                } else {
+                    // OYUNCU YAKALANDI
+                    player.score = Math.max(0, player.score - 50);
+                    if (player.id === 'p1') { player.x = 1; player.y = 1; }
+                    if (player.id === 'p2') { player.x = 19; player.y = 19; }
+                }
             }
         });
     });

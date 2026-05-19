@@ -28,20 +28,41 @@ module.exports = (io, socket) => {
 
             if (targetCell !== 1 && targetCell !== 3) {
 
-                // BUG FIX: Oyuncu ayının üstüne yürüdü mü?
-                const hitEnemy = room.enemies.some(e => e.x === newX && e.y === newY);
+                const hitEnemy = room.enemies.find(e => e.x === newX && e.y === newY);
                 if (hitEnemy) {
-                    player.score = Math.max(0, player.score - 50);
-                    if (player.id === 'p1') { player.x = 1; player.y = 1; }
-                    if (player.id === 'p2') { player.x = 19; player.y = 19; } // 21x21 harita başlangıcı
-
-                    io.to(currentRoomCode).emit('gameStateUpdate', room);
-                    return; // Hareketi iptal et ve fonksiyonu bitir
+                    // EĞER OYUNCU YENİLMEZSE (Sihirli Balık)
+                    if (room.invinciblePlayer === player.id) {
+                        player.score += 100; // Ayı yeme puanı
+                        hitEnemy.x = 10; hitEnemy.y = 7; // Ayıyı merkezin dışına postala (Respawn)
+                        io.to(currentRoomCode).emit('powerupActivated', 'Bir ayıyı yedin! +100 Puan!');
+                    } else {
+                        // NORMAL ÇARPIŞMA (Yakalandı)
+                        player.score = Math.max(0, player.score - 50);
+                        if (player.id === 'p1') { player.x = 1; player.y = 1; }
+                        if (player.id === 'p2') { player.x = 19; player.y = 19; }
+                        io.to(currentRoomCode).emit('gameStateUpdate', room);
+                        return;
+                    }
                 }
 
-                // Ayı yoksa normal şekilde ilerle
+                // Ayı yoksa veya ayıyı yediysen normal şekilde ilerle
                 player.x = newX;
                 player.y = newY;
+
+                // --- GÜÇLENDİRİCİLERİ TOPLAMA ---
+                if (targetCell === 4) { // Kar Tanesi ❄️
+                    room.maze[newY][newX] = 0;
+                    room.isFrozen = true;
+                    io.to(currentRoomCode).emit('powerupActivated', '❄️ Ayılar 5 saniye dondu!');
+                    setTimeout(() => { room.isFrozen = false; }, 5000);
+                }
+
+                if (targetCell === 5) { // Sihirli Balık 🐟
+                    room.maze[newY][newX] = 0;
+                    room.invinciblePlayer = player.id;
+                    io.to(currentRoomCode).emit('powerupActivated', '🐟 YENİLMEZSİN! Ayıları ye!');
+                    setTimeout(() => { room.invinciblePlayer = null; }, 7000);
+                }
 
                 // Altın toplama
                 if (targetCell === 2) {
@@ -71,8 +92,17 @@ module.exports = (io, socket) => {
 
                 // Eğer altınlar bittiyse VE iki oyuncu da içerideyse
                 if (room.totalCoins === 0 && isP1InCenter && isP2InCenter) {
-                    room.status = 'finished'; // Sunucu döngüsü ayıları durdurur
-                    io.to(currentRoomCode).emit('gameOver', 'Büyük Kavuşma!');
+                    if (room.level >= 10) {
+                        // 10. Seviye bittiyse oyun tamamen biter
+                        room.status = 'finished';
+                        io.to(currentRoomCode).emit('gameOver', room);
+                    } else {
+                        // Diğer seviyelerde ara geçiş ekranı açılır
+                        room.status = 'level_completed';
+                        // Oyuncuların sonraki seviye için hazır olma durumlarını sıfırla
+                        Object.values(room.players).forEach(p => p.isLevelReady = false);
+                        io.to(currentRoomCode).emit('levelCompleted', room);
+                    }
                 } else {
                     io.to(currentRoomCode).emit('gameStateUpdate', room);
                 }
