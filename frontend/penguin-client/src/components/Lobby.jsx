@@ -46,7 +46,7 @@ export default function Lobby({ status, roomCode, theme }) {
             : '0 25px 50px rgba(255, 182, 193, 0.4), inset 0 0 0 2px #ffb6c1',
     };
 
-    // Ortak Buton Stili (HATA BURADAYDI, DÜZELTİLDİ)
+    // Ortak Buton Stili
     const getBtnStyle = (bgColor, shadowColor) => ({
         width: '100%',
         padding: '18px',

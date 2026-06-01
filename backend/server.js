@@ -35,6 +35,9 @@ setInterval(() => {
 }, 300); // 300ms = Saniyede ~3 hareket (Zorluğu artırmak için bu süreyi kısaltabilirsin)
 
 const PORT = 3001;
-server.listen(PORT, () => {
-    console.log(`Modüler Oyun Sunucusu ${PORT} portunda çalışıyor...`);
+// server.listen(PORT, () => {
+//     console.log(`Modüler Oyun Sunucusu ${PORT} portunda çalışıyor...`);
+// });
+server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Backend ağ üzerinde 0.0.0.0:${PORT} adresinde çalışıyor (Tüm ağ arayüzleri)`);
 });
