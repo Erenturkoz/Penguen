@@ -23,11 +23,11 @@ Bu proje, iki oyunculu bir çevrimiçi co-op labirent oyunu sunar. Oyuncular, ge
 
 Aşağıdaki görseller, oyunun ana akışını ve kullanıcı arayüzünü yansıtır.
 
-![Lobi Ekranı](./assets/maze-screenshot-1.svg)
+![Lobi Ekranı](./assets/maze-screenshot-1.png)
 
-![Oyun Ekranı](./assets/maze-screenshot-2.svg)
+![Oyun Ekranı](./assets/maze-screenshot-2.png)
 
-![Seviye Tamamlama Ekranı](./assets/maze-screenshot-3.svg)
+![Seviye Tamamlama Ekranı](./assets/maze-screenshot-3.png)
 
 ## Teknolojiler
 
