@@ -19,6 +19,16 @@ Bu proje, iki oyunculu bir çevrimiçi co-op labirent oyunu sunar. Oyuncular, ge
 - Tema seçeneği: `Zindan` veya `Aşk` modu
 - Oda oluşturma / katılma desteği
 
+## Ekran Görüntüleri
+
+Aşağıdaki görseller, oyunun ana akışını ve kullanıcı arayüzünü yansıtır.
+
+![Lobi Ekranı](./assets/maze-screenshot-1.svg)
+
+![Oyun Ekranı](./assets/maze-screenshot-2.svg)
+
+![Seviye Tamamlama Ekranı](./assets/maze-screenshot-3.svg)
+
 ## Teknolojiler
 
 - Backend: `Node.js`, `Express`, `Socket.IO`
